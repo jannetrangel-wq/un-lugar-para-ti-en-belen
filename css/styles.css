@@ -1,0 +1,1924 @@
+/* ==========================================================================
+   UN LUGAR PARA TI EN BELÉN — Sistema Visual Editorial y Navideño
+   Paleta: Azul noche, Verde bosque profundo, Dorado cálido, Marfil
+   Mobile-first, tipografía amplia y legible para mujeres mayores
+   ========================================================================== */
+
+:root {
+  --night-950: #050b18;
+  --night-900: #071022;
+  --night-800: #0d1c36;
+  --night-700: #15294b;
+  --pine-900: #0a2018;
+  --pine-800: #103226;
+  --pine-700: #184938;
+  --gold-200: #fae9c2;
+  --gold-300: #efd394;
+  --gold-400: #dbb568;
+  --gold-500: #c29546;
+  --gold-600: #9b702b;
+  --ivory-50: #fcf9f2;
+  --ivory-100: #f7f1e3;
+  --ivory-200: #ece1ca;
+  --ink-dark: #231b14;
+  --ink-soft: #524334;
+  --text-light: #f8f3e8;
+  --text-muted: rgba(248, 243, 232, 0.78);
+  --text-subtle: rgba(248, 243, 232, 0.58);
+
+  --glass-bg: rgba(9, 20, 41, 0.72);
+  --glass-border: rgba(219, 181, 104, 0.28);
+  --shadow-deep: 0 24px 60px rgba(3, 8, 18, 0.65);
+  --shadow-gold: 0 0 28px rgba(239, 211, 148, 0.42);
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --transition-slow: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-med: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  max-width: 100%;
+  background-color: var(--night-900);
+  color: var(--text-light);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   FONDO NOCTURNO ATMOSFÉRICO
+   ========================================================================== */
+
+.night-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-color: var(--night-900);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(239, 211, 148, 0.14) 0%, transparent 52%),
+    linear-gradient(180deg, rgba(7, 16, 34, 0.42) 0%, rgba(7, 16, 34, 0.72) 55%, rgba(7, 16, 34, 0.92) 100%),
+    url('../assets/images/fondo-noche-belen.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.night-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, transparent 25%, rgba(5, 11, 24, 0.52) 100%);
+}
+
+/* ==========================================================================
+   CONTENEDOR PRINCIPAL Y VISTAS
+   ========================================================================== */
+
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: fadeSlideIn var(--transition-slow) both;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   TIPOGRAFÍA Y ORNAMENTOS EDITORIALES
+   ========================================================================== */
+
+.eyebrow {
+  font-size: 0.82rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+  font-weight: 500;
+  margin: 0;
+}
+
+.title-display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(2.15rem, 7.6vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--ivory-50);
+  margin: 0;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.central-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.32rem, 4.8vw, 1.62rem);
+  line-height: 1.42;
+  color: var(--gold-200);
+  margin: 0;
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px auto;
+  width: 100%;
+  max-width: 220px;
+  color: var(--gold-400);
+  opacity: 0.85;
+}
+
+.gold-divider::before,
+.gold-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+}
+
+.star-glyph {
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--gold-300);
+}
+
+/* ==========================================================================
+   TARJETAS Y BOTONES (Zonas táctiles generosas >= 52px)
+   ========================================================================== */
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 26px 22px;
+  box-shadow: var(--shadow-deep);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform var(--transition-med), box-shadow var(--transition-med), background var(--transition-med), border-color var(--transition-med), opacity var(--transition-med);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #e7c985 0%, #c89d4e 55%, #b18335 100%);
+  color: #1a1207;
+  box-shadow: 0 10px 28px rgba(194, 149, 70, 0.34);
+}
+
+.btn-gold:hover:not(:disabled) {
+  box-shadow: 0 12px 34px rgba(239, 211, 148, 0.45);
+}
+
+.btn-outline {
+  background: rgba(248, 243, 232, 0.06);
+  border-color: rgba(239, 211, 148, 0.42);
+  color: var(--ivory-50);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: rgba(239, 211, 148, 0.14);
+}
+
+.btn-ivory-dark {
+  background: #231b14;
+  color: var(--ivory-50);
+  box-shadow: 0 8px 22px rgba(35, 27, 20, 0.2);
+}
+
+.btn-ivory-outline {
+  background: transparent;
+  border-color: rgba(82, 67, 52, 0.38);
+  color: var(--ink-dark);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.input-label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ivory-100);
+}
+
+.text-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 18px;
+  font-size: 1.15rem;
+  color: var(--ivory-50);
+  background: rgba(5, 11, 24, 0.72);
+  border: 1.5px solid rgba(239, 211, 148, 0.38);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--transition-med), box-shadow var(--transition-med);
+}
+
+.text-input::placeholder {
+  color: rgba(248, 243, 232, 0.44);
+}
+
+.text-input:focus {
+  border-color: var(--gold-300);
+  box-shadow: 0 0 0 3px rgba(239, 211, 148, 0.18);
+}
+
+.form-error {
+  margin: 6px 0 0;
+  color: #ffd3c4;
+  font-size: 0.95rem;
+  min-height: 1.3em;
+}
+
+/* ==========================================================================
+   PANTALLA DE BIENVENIDA
+   ========================================================================== */
+
+.welcome-screen {
+  justify-content: center;
+  padding-top: 28px;
+  padding-bottom: 24px;
+  text-align: center;
+  gap: 20px;
+}
+
+.welcome-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 40px;
+}
+
+.welcome-date {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+  letter-spacing: 0.06em;
+}
+
+.welcome-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.welcome-hint {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   PANTALLA DEL ÁRBOL COMPARTIDO
+   ========================================================================== */
+
+.tree-header {
+  text-align: center;
+  padding: 4px 4px 12px;
+}
+
+.tree-header .title-display {
+  font-size: clamp(1.75rem, 6.2vw, 2.35rem);
+}
+
+.greeting-line {
+  margin: 6px 0 0;
+  font-size: 1.02rem;
+  color: var(--gold-200);
+}
+
+/* Barra de estado serena */
+.status-banner {
+  margin: 8px 0 14px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 26, 48, 0.82);
+  border: 1px solid rgba(239, 211, 148, 0.34);
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(3, 8, 18, 0.45);
+  transition: border-color var(--transition-slow), background var(--transition-slow);
+}
+
+.status-banner--waiting {
+  border-color: rgba(239, 211, 148, 0.45);
+  background: rgba(13, 28, 54, 0.88);
+}
+
+.status-banner--paused {
+  border-color: rgba(239, 211, 148, 0.48);
+  background: rgba(28, 25, 22, 0.86);
+}
+
+.status-banner--completed {
+  border-color: rgba(250, 233, 194, 0.72);
+  background: linear-gradient(180deg, rgba(26, 44, 38, 0.9) 0%, rgba(16, 28, 46, 0.92) 100%);
+  box-shadow: 0 0 36px rgba(239, 211, 148, 0.24);
+}
+
+.status-banner-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: var(--ivory-50);
+  line-height: 1.25;
+}
+
+.status-banner-text {
+  margin: 4px 0 0;
+  font-size: 0.98rem;
+  color: var(--text-muted);
+}
+
+.tree-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+.progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(13, 28, 54, 0.78);
+  border: 1px solid rgba(239, 211, 148, 0.26);
+  font-size: 0.92rem;
+  color: var(--ivory-100);
+}
+
+.progress-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-300);
+  box-shadow: 0 0 10px var(--gold-300);
+}
+
+.view-toggle {
+  display: inline-flex;
+  background: rgba(13, 28, 54, 0.8);
+  border: 1px solid rgba(239, 211, 148, 0.28);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.view-toggle-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-med), color var(--transition-med);
+}
+
+.view-toggle-btn.is-active {
+  background: rgba(239, 211, 148, 0.22);
+  color: var(--gold-200);
+}
+
+/* ==========================================================================
+   ESCENARIO DEL PINO NAVIDEÑO Y PESEBRE EN LA NOCHE DE BELÉN
+   Conserva la proporción exacta 3:4 de belen-navidad.png sin recortes ni deformaciones
+   ========================================================================== */
+
+.tree-stage-wrapper {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #060e1f;
+  border: 1px solid rgba(239, 211, 148, 0.3);
+  box-shadow:
+    0 26px 68px rgba(2, 6, 15, 0.78),
+    0 0 0 1px rgba(250, 233, 194, 0.08);
+}
+
+.tree-stage {
+  --lit-ratio: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-color: #060e1f;
+  overflow: hidden;
+}
+
+.tree-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter:
+    brightness(calc(0.93 + var(--lit-ratio, 0) * 0.14))
+    contrast(calc(1.01 + var(--lit-ratio, 0) * 0.03))
+    saturate(calc(0.97 + var(--lit-ratio, 0) * 0.1));
+  transition: filter 1.5s ease;
+}
+
+/* Máximo esplendor luminoso al completarse todas las esferas */
+.tree-stage.is-all-lit .tree-image {
+  filter: brightness(1.13) contrast(1.04) saturate(1.12);
+}
+
+/* Presencia sutil de la estrella superior y calidez viva del nacimiento desde el inicio */
+.tree-starlight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50.5% 7.8%, rgba(255, 246, 210, 0.24) 0%, rgba(239, 211, 148, 0.08) 12%, transparent 26%),
+    radial-gradient(ellipse at 50% 82%, rgba(255, 224, 156, 0.2) 0%, rgba(218, 165, 76, 0.06) 24%, transparent 45%),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(4, 9, 20, 0.32) 100%);
+  animation: sacredAtmosphere 5.6s ease-in-out infinite alternate;
+}
+
+@keyframes sacredAtmosphere {
+  0% { opacity: 0.78; }
+  100% { opacity: 1; }
+}
+
+/* Iluminación ambiental progresiva conforme las participantes eligen sus esferas */
+.tree-warmth-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: calc(0.06 + var(--lit-ratio, 0) * 0.5);
+  transition: opacity 1.4s ease;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(252, 228, 168, 0.28) 0%, rgba(224, 178, 94, 0.11) 38%, transparent 72%),
+    radial-gradient(circle at 50% 81%, rgba(255, 232, 174, 0.26) 0%, transparent 40%);
+}
+
+/* Pequeños destellos luminosos animados sobre las luces reales del árbol */
+.tree-twinkles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: calc(0.68 + var(--lit-ratio, 0) * 0.32);
+  transition: opacity 1.2s ease;
+}
+
+.tree-stage.is-all-lit .tree-twinkles {
+  opacity: 1;
+}
+
+.tree-glint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: twinkleGlint var(--dur, 4.2s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.tree-glint--sm {
+  width: 11px;
+  height: 11px;
+}
+
+.tree-glint--md {
+  width: 16px;
+  height: 16px;
+}
+
+.tree-glint--lg {
+  width: 24px;
+  height: 24px;
+}
+
+.tree-glint::before,
+.tree-glint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+/* Rayo horizontal del destello */
+.tree-glint::before {
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 248, 224, 0.95) 50%, transparent 100%);
+  box-shadow: 0 0 6px rgba(255, 236, 178, 0.85);
+}
+
+/* Rayo vertical del destello */
+.tree-glint::after {
+  width: 1.5px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 248, 224, 0.95) 50%, transparent 100%);
+  box-shadow: 0 0 6px rgba(255, 236, 178, 0.85);
+}
+
+@keyframes twinkleGlint {
+  0%, 100% {
+    opacity: 0.16;
+    transform: translate(-50%, -50%) scale(0.62);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+}
+
+.tree-collective-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+  background:
+    radial-gradient(circle at 50.5% 8%, rgba(255, 250, 226, 0.36) 0%, rgba(244, 212, 136, 0.14) 18%, transparent 38%),
+    radial-gradient(ellipse at 50% 44%, rgba(255, 242, 204, 0.34) 0%, rgba(226, 184, 102, 0.14) 44%, transparent 76%),
+    radial-gradient(ellipse at 50% 82%, rgba(255, 232, 172, 0.34) 0%, transparent 46%);
+}
+
+.tree-stage.is-all-lit .tree-collective-aura {
+  opacity: 1;
+  animation: gentleTreeGlow 4.4s ease-in-out infinite alternate;
+}
+
+@keyframes gentleTreeGlow {
+  0% { opacity: 0.78; }
+  100% { opacity: 1; }
+}
+
+/* Partículas cálidas muy sutiles en el cierre colectivo (NO confeti) */
+.ambient-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+.tree-stage.is-all-lit .ambient-motes {
+  opacity: 1;
+}
+
+.mote {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7e2 0%, rgba(239, 211, 148, 0.65) 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(250, 233, 194, 0.85);
+  animation: floatMote var(--dur, 7s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes floatMote {
+  0%, 100% {
+    transform: translateY(0) scale(0.75);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translateY(-20px) scale(1.15);
+    opacity: 0.92;
+  }
+}
+
+.spheres-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   ESFERAS DE CRISTAL VERDE PROFUNDO INTEGRADAS CON LOS ADORNOS DEL ÁRBOL
+   ========================================================================== */
+
+.sphere-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 56px;
+  min-height: 58px;
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--transition-med), opacity 0.6s ease;
+}
+
+.sphere-node:focus-visible {
+  outline: 2px solid var(--gold-200);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+.sphere-node:hover:not(:disabled),
+.sphere-node:focus-visible {
+  z-index: 6;
+}
+
+.sphere-node:disabled {
+  cursor: default;
+}
+
+/* Envoltorio de la esfera con sombra natural sobre las ramas y capuchón dorado */
+.sphere-orb-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 5px 8px rgba(3, 8, 12, 0.72));
+}
+
+.tree-stage.is-dense .sphere-orb-wrap {
+  width: 34px;
+  height: 34px;
+}
+
+.tree-stage.is-very-dense .sphere-orb-wrap {
+  width: 29px;
+  height: 29px;
+}
+
+.sphere-cap {
+  position: absolute;
+  top: -5px;
+  width: 11px;
+  height: 6px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #7e5619 0%, #f5da96 42%, #c9963e 72%, #6f4914 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  z-index: 3;
+}
+
+/* Fina argolla superior dorada del adorno navideño */
+.sphere-cap::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 5px;
+  border: 1.3px solid rgba(244, 217, 152, 0.88);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+}
+
+/* Collarín dorado sutil en la unión del capuchón */
+.sphere-cap::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: -1px;
+  right: -1px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fae2a4, transparent);
+}
+
+.sphere-orb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.95s ease, box-shadow 0.95s ease, border-color 0.95s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reflejo vítreo curvo realista sobre cristal verde profundo */
+.sphere-orb::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: 16%;
+  width: 36%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 253, 244, 0.72) 0%, rgba(255, 245, 214, 0.22) 56%, transparent 82%);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+/* Reflejo cálido inferior (rebote de las luces doradas del propio árbol en el cristal) */
+.sphere-orb::before {
+  content: '';
+  position: absolute;
+  bottom: 9%;
+  right: 14%;
+  width: 46%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(250, 216, 134, 0.34) 0%, rgba(219, 174, 86, 0.1) 55%, transparent 78%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+/* Estado 1: APAGADA (espera, pausa o ya eligió otra — cristal verde esmeralda profundo) */
+.sphere-node--off {
+  opacity: 0.94;
+}
+
+.sphere-node--off .sphere-orb {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(84, 152, 126, 0.74) 0%, rgba(19, 70, 54, 0.94) 44%, rgba(8, 36, 28, 0.98) 78%, rgba(3, 16, 14, 1) 100%);
+  border: 1.2px solid rgba(226, 189, 112, 0.56);
+  box-shadow:
+    inset 0 -9px 14px rgba(2, 10, 8, 0.82),
+    inset 0 2px 7px rgba(222, 248, 234, 0.24),
+    inset 0 0 0 1px rgba(246, 218, 150, 0.16);
+}
+
+/* Estado 2: SELECCIONABLE (cristal verde profundo con destello dorado interior invitador) */
+.sphere-node--available {
+  opacity: 1;
+}
+
+.sphere-node--available .sphere-orb {
+  background:
+    radial-gradient(circle at 50% 54%, rgba(248, 216, 136, 0.26) 0%, transparent 46%),
+    radial-gradient(circle at 32% 26%, #459074 0%, #165541 46%, #0a3326 78%, #041814 100%);
+  border: 1.4px solid rgba(246, 219, 148, 0.86);
+  box-shadow:
+    inset 0 -8px 13px rgba(2, 10, 8, 0.72),
+    inset 0 2px 8px rgba(255, 246, 216, 0.34),
+    0 0 14px rgba(244, 212, 138, 0.34);
+  animation: quietInvite 3.9s ease-in-out infinite;
+}
+
+.sphere-node--available:hover .sphere-orb,
+.sphere-node--available:active .sphere-orb {
+  transform: scale(1.1);
+  border-color: #fff3cf;
+  box-shadow:
+    inset 0 -6px 10px rgba(2, 10, 8, 0.55),
+    inset 0 2px 9px rgba(255, 250, 230, 0.48),
+    0 0 24px rgba(252, 232, 178, 0.62);
+}
+
+@keyframes quietInvite {
+  0%, 100% {
+    box-shadow:
+      inset 0 -8px 13px rgba(2, 10, 8, 0.72),
+      inset 0 2px 7px rgba(255, 246, 216, 0.26),
+      0 0 10px rgba(244, 212, 138, 0.26);
+  }
+  50% {
+    box-shadow:
+      inset 0 -7px 11px rgba(2, 10, 8, 0.62),
+      inset 0 2px 10px rgba(255, 248, 224, 0.42),
+      0 0 20px rgba(252, 232, 178, 0.54);
+  }
+}
+
+/* Estado 3: ILUMINADA Y OCUPADA (cristal dorado cálido en armonía con los lazos y luces) */
+.sphere-node--lit {
+  opacity: 1;
+}
+
+.sphere-node--lit .sphere-orb {
+  background:
+    radial-gradient(circle at 38% 30%, #fffef5 0%, #fae094 38%, #cf9438 76%, #7c4d14 100%);
+  border: 1.5px solid rgba(255, 247, 222, 0.94);
+  box-shadow:
+    0 0 18px rgba(250, 220, 140, 0.86),
+    0 0 36px rgba(219, 174, 92, 0.48),
+    inset 0 -6px 12px rgba(114, 65, 10, 0.48),
+    inset 0 2px 8px rgba(255, 255, 245, 0.6);
+}
+
+/* Estado 4: ESFERA PROPIA (aureola marfil-dorada distinguible con delicadeza) */
+.sphere-node--mine .sphere-orb {
+  background:
+    radial-gradient(circle at 38% 30%, #ffffff 0%, #fde8ae 40%, #d9a13f 80%, #945e16 100%);
+  border: 2px solid #fffdf5;
+  box-shadow:
+    0 0 0 2.5px rgba(250, 233, 194, 0.44),
+    0 0 24px rgba(255, 245, 214, 0.96),
+    0 0 46px rgba(239, 211, 148, 0.72),
+    inset 0 -5px 10px rgba(128, 76, 14, 0.34);
+  animation: mySphereGlow 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes mySphereGlow {
+  0% {
+    box-shadow:
+      0 0 0 2px rgba(250, 233, 194, 0.38),
+      0 0 20px rgba(255, 244, 210, 0.9),
+      0 0 40px rgba(239, 211, 148, 0.6),
+      inset 0 -5px 10px rgba(128, 76, 14, 0.34);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3.5px rgba(255, 248, 226, 0.56),
+      0 0 28px rgba(255, 248, 224, 1),
+      0 0 54px rgba(239, 211, 148, 0.82),
+      inset 0 -5px 10px rgba(128, 76, 14, 0.3);
+  }
+}
+
+/* Etiquetas delicadas, translúcidas y perfectamente legibles sobre luces y lazos */
+.sphere-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2.5px 8px;
+  border-radius: 10px;
+  background: rgba(7, 17, 28, 0.66);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  border: 1px solid rgba(242, 212, 146, 0.32);
+  max-width: 112px;
+  text-align: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.14),
+    0 3px 10px rgba(2, 6, 14, 0.56);
+  pointer-events: none;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+.tree-stage.is-dense .sphere-caption {
+  max-width: 94px;
+  padding: 2px 6px;
+}
+
+.tree-stage.is-very-dense .sphere-caption {
+  max-width: 82px;
+  padding: 1.5px 5px;
+}
+
+.sphere-node--available .sphere-caption {
+  background: rgba(7, 22, 26, 0.72);
+  border-color: rgba(246, 219, 152, 0.54);
+}
+
+.sphere-node--lit .sphere-caption {
+  background: rgba(22, 17, 12, 0.72);
+  border-color: rgba(252, 234, 188, 0.58);
+}
+
+.sphere-node--mine .sphere-caption {
+  background: rgba(34, 24, 10, 0.8);
+  border-color: rgba(255, 242, 206, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.28),
+    0 0 16px rgba(239, 211, 148, 0.34);
+}
+
+.sphere-label-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  color: var(--ivory-50);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  word-wrap: break-word;
+}
+
+.tree-stage.is-dense .sphere-label-text {
+  font-size: 0.68rem;
+}
+
+.tree-stage.is-very-dense .sphere-label-text {
+  font-size: 0.64rem;
+}
+
+.sphere-owner-text {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-200);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   VISTA ACCESIBLE EN LISTA (Alternativa de letra grande para elegir cómodamente)
+   ========================================================================== */
+
+.spheres-list-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.sphere-list-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 22, 43, 0.84);
+  border: 1px solid rgba(239, 211, 148, 0.26);
+  color: var(--ivory-50);
+  text-align: left;
+  cursor: pointer;
+  min-height: 68px;
+  transition: transform var(--transition-med), border-color var(--transition-med), background var(--transition-med);
+}
+
+.sphere-list-card:hover:not(:disabled) {
+  border-color: var(--gold-300);
+  background: rgba(18, 38, 66, 0.9);
+}
+
+.sphere-list-card:disabled {
+  cursor: default;
+}
+
+.sphere-list-card--lit {
+  background: rgba(24, 30, 38, 0.88);
+  border-color: rgba(239, 211, 148, 0.45);
+}
+
+.sphere-list-card--mine {
+  background: linear-gradient(135deg, rgba(44, 34, 18, 0.92), rgba(18, 32, 46, 0.92));
+  border-color: var(--gold-200);
+  box-shadow: 0 0 22px rgba(239, 211, 148, 0.22);
+}
+
+.list-orb-dot {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #24483e 0%, #0f2522 65%, #07131a 100%);
+  border: 1.5px solid rgba(239, 211, 148, 0.58);
+}
+
+.sphere-list-card--lit .list-orb-dot,
+.sphere-list-card--mine .list-orb-dot {
+  background: radial-gradient(circle at 35% 30%, #fff9e6 0%, #f3d284 48%, #c08a34 90%);
+  border-color: #fff6dc;
+  box-shadow: 0 0 16px rgba(243, 210, 132, 0.72);
+}
+
+.list-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-card-title {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ivory-50);
+}
+
+.list-card-sub {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sphere-list-card--lit .list-card-sub,
+.sphere-list-card--mine .list-card-sub {
+  color: var(--gold-200);
+}
+
+/* ==========================================================================
+   BARRA INFERIOR DE ACCIÓN PROPIA Y CIERRE COLECTIVO
+   ========================================================================== */
+
+.my-letter-dock {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.collective-card {
+  margin-top: 16px;
+  padding: 24px 20px;
+  border-radius: var(--radius-lg);
+  text-align: center;
+  background: linear-gradient(180deg, rgba(16, 46, 36, 0.88) 0%, rgba(10, 22, 43, 0.92) 100%);
+  border: 1px solid rgba(250, 233, 194, 0.55);
+  box-shadow: 0 0 36px rgba(239, 211, 148, 0.22);
+  animation: fadeSlideIn 0.9s ease both;
+}
+
+.collective-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: var(--gold-200);
+  margin: 0 0 10px;
+}
+
+.collective-card p {
+  margin: 0 0 10px;
+  font-size: 1.06rem;
+  color: var(--ivory-100);
+  line-height: 1.6;
+}
+
+.collective-card .collective-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.28rem;
+  color: var(--gold-200);
+  margin: 12px 0 0;
+}
+
+/* ==========================================================================
+   MODALES: CONFIRMACIÓN Y CARTA EN PAPEL MARFIL
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(4, 10, 22, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 14px 28px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  animation: modalFadeIn 280ms ease both;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  margin: auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.confirm-orb-preview {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff7df 0%, #f1ce7c 45%, #be8934 90%);
+  border: 2px solid #fff4d2;
+  box-shadow: 0 0 26px rgba(239, 211, 148, 0.58);
+}
+
+.confirm-title {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  margin: 0;
+  color: var(--ivory-50);
+  line-height: 1.2;
+}
+
+.confirm-text {
+  margin: 0;
+  font-size: 1.04rem;
+  color: var(--text-muted);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* CARTA DIGITAL EN PAPEL MARFIL (desplazamiento estrictamente vertical en móvil) */
+.letter-modal-shell {
+  width: 100%;
+  max-width: 490px;
+  min-width: 0;
+  margin: auto 0;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.letter-paper {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 20px;
+  padding: 36px 24px 30px;
+  color: var(--ink-dark);
+  background-color: var(--ivory-100);
+  background-image:
+    linear-gradient(180deg, rgba(252, 249, 242, 0.72) 0%, rgba(247, 241, 227, 0.68) 100%),
+    url('../assets/images/papel-marfil.jpg');
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid rgba(194, 149, 70, 0.55);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 6px rgba(255, 252, 245, 0.55);
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  animation: letterReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes letterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Resplandor dorado especialmente delicado para la carta «Me quedo contigo» */
+.letter-paper--special {
+  border: 2px solid #d9ad54;
+  box-shadow:
+    0 0 0 1px rgba(255, 244, 210, 0.8),
+    0 0 42px rgba(239, 211, 148, 0.52),
+    0 0 92px rgba(219, 181, 104, 0.34),
+    0 28px 70px rgba(0, 0, 0, 0.72),
+    inset 0 0 46px rgba(239, 211, 148, 0.26);
+  animation: letterReveal 850ms cubic-bezier(0.22, 1, 0.36, 1) both, specialHaloPulse 4.5s ease-in-out 0.9s infinite alternate;
+}
+
+@keyframes specialHaloPulse {
+  0% {
+    box-shadow:
+      0 0 0 1px rgba(255, 244, 210, 0.78),
+      0 0 36px rgba(239, 211, 148, 0.46),
+      0 0 80px rgba(219, 181, 104, 0.28),
+      0 28px 70px rgba(0, 0, 0, 0.72),
+      inset 0 0 40px rgba(239, 211, 148, 0.22);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 248, 224, 0.95),
+      0 0 54px rgba(250, 233, 194, 0.7),
+      0 0 110px rgba(219, 181, 104, 0.44),
+      0 28px 70px rgba(0, 0, 0, 0.72),
+      inset 0 0 56px rgba(239, 211, 148, 0.34);
+  }
+}
+
+.letter-sphere-tag {
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-600);
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.letter-special-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 12px;
+  padding: 6px 16px;
+  width: fit-content;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(239, 211, 148, 0.32), rgba(194, 149, 70, 0.18));
+  border: 1px solid rgba(194, 149, 70, 0.55);
+  color: #7c5616;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.letter-salutation {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.72rem;
+  font-weight: 600;
+  color: #6b4a16;
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+.letter-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  margin: 0 0 18px;
+  line-height: 1.15;
+}
+
+.letter-body {
+  font-size: 1.12rem;
+  line-height: 1.72;
+  color: #2b2118;
+  margin: 0 0 22px;
+}
+
+.letter-body p {
+  margin: 0 0 14px;
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-purpose-box {
+  padding: 18px 18px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.82);
+  border: 1px solid rgba(194, 149, 70, 0.48);
+  margin-bottom: 22px;
+  overflow-wrap: break-word;
+}
+
+.letter-purpose-label {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #7c5616;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+
+.letter-purpose-text {
+  margin: 0;
+  font-size: 1.06rem;
+  color: #2b2118;
+  line-height: 1.68;
+}
+
+.letter-purpose-text p {
+  margin: 0 0 12px;
+}
+
+.letter-purpose-text p:first-child {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--ink-dark);
+  line-height: 1.42;
+}
+
+.letter-purpose-text p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-provisional-note {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(155, 112, 43, 0.1);
+  color: #755622;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.letter-footer-sig {
+  text-align: right;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #6b4a16;
+  margin: 4px 4px 24px;
+  line-height: 1.3;
+}
+
+.letter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   CEREMONIA DE REVELACIÓN DE LA CARTA (Secuencia cinematográfica de 4s)
+   Etapa 1 (0-0.5s): Elección y atenuación del entorno
+   Etapa 2 (0.5-1.5s): Iluminación progresiva desde el interior
+   Etapa 3 (1.5-3.0s): Acercamiento sereno al centro + partículas doradas
+   Etapa 4 (3.0-4.0s): Disolución en luz cálida -> aparición de la carta
+   ========================================================================== */
+
+.ceremony-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  overflow: hidden;
+  pointer-events: all;
+  touch-action: none;
+  opacity: 1;
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ceremony-overlay.phase-fadeout {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ceremony-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(10, 22, 44, 0.74) 0%, rgba(3, 8, 18, 0.94) 100%);
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.ceremony-overlay.phase-focus .ceremony-veil {
+  opacity: 0.84;
+}
+
+.ceremony-overlay.phase-approach .ceremony-veil {
+  opacity: 0.94;
+}
+
+/* Resplandor ambiental cálido en el centro de la pantalla */
+.ceremony-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%) scale(0.55);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 243, 206, 0.42) 0%,
+    rgba(235, 194, 110, 0.2) 38%,
+    rgba(194, 149, 70, 0.05) 64%,
+    transparent 76%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 1500ms cubic-bezier(0.22, 0.9, 0.32, 1), opacity 1300ms ease;
+}
+
+.ceremony-overlay.phase-approach .ceremony-ambient-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.ceremony-overlay.phase-reveal .ceremony-ambient-glow {
+  opacity: 0.85;
+  transform: translate(-50%, -50%) scale(1.65);
+}
+
+/* Resplandor solemne adicional reservado para «Me quedo contigo» */
+.ceremony-special-radiance {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 460px;
+  height: 460px;
+  transform: translate(-50%, -50%) scale(0.4);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 249, 224, 0.56) 0%,
+    rgba(244, 211, 134, 0.32) 32%,
+    rgba(219, 174, 86, 0.14) 56%,
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 1700ms cubic-bezier(0.22, 0.9, 0.32, 1), opacity 1400ms ease;
+}
+
+.ceremony-overlay--special.phase-approach .ceremony-special-radiance {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.28);
+}
+
+.ceremony-overlay--special.phase-reveal .ceremony-special-radiance {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.75);
+}
+
+/* Partículas luminosas doradas delicadas (NO confeti) */
+.ceremony-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ceremony-mote {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--size, 4px);
+  height: var(--size, 4px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf4 0%, rgba(248, 220, 146, 0.85) 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(252, 232, 178, 0.9);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  transition:
+    transform var(--dur, 1800ms) cubic-bezier(0.18, 0.86, 0.3, 1) var(--delay, 0ms),
+    opacity 950ms ease var(--delay, 0ms);
+}
+
+.ceremony-overlay.phase-approach .ceremony-mote {
+  opacity: var(--alpha, 0.82);
+  transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(1);
+}
+
+.ceremony-overlay.phase-reveal .ceremony-mote {
+  opacity: 0;
+  transform: translate(calc(-50% + var(--tx2, 0px)), calc(-50% + var(--ty2, 0px))) scale(0.5);
+}
+
+/* Esfera protagonista de la ceremonia */
+.ceremony-actor {
+  position: fixed;
+  left: var(--start-x, 50vw);
+  top: var(--start-y, 46vh);
+  transform: translate3d(-50%, -50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 1500ms cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+.ceremony-overlay--special .ceremony-actor {
+  transition-duration: 1680ms;
+}
+
+.ceremony-overlay.phase-approach .ceremony-actor,
+.ceremony-overlay.phase-reveal .ceremony-actor {
+  transform: translate3d(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)), 0);
+}
+
+.ceremony-orb-wrap {
+  position: relative;
+  width: var(--orb-size, 48px);
+  height: var(--orb-size, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1);
+  opacity: 1;
+  will-change: transform, opacity;
+  transition:
+    transform 1500ms cubic-bezier(0.22, 0.9, 0.32, 1),
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ceremony-overlay.phase-focus .ceremony-orb-wrap {
+  transform: scale(1.06);
+}
+
+.ceremony-overlay.phase-ignite .ceremony-orb-wrap {
+  transform: scale(1.16);
+  transition-duration: 980ms;
+}
+
+.ceremony-overlay.phase-approach .ceremony-orb-wrap {
+  transform: scale(2.35);
+  transition-duration: 1500ms;
+}
+
+.ceremony-overlay--special.phase-approach .ceremony-orb-wrap {
+  transform: scale(2.55);
+  transition-duration: 1680ms;
+}
+
+.ceremony-overlay.phase-reveal .ceremony-orb-wrap {
+  transform: scale(2.95);
+  opacity: 0;
+  transition:
+    transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 820ms ease-out;
+}
+
+.ceremony-cap {
+  position: absolute;
+  top: -5px;
+  width: 11px;
+  height: 6px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #8e6422 0%, #f1d48f 42%, #c99944 72%, #7d561b 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+
+.ceremony-cap::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 5px;
+  border: 1.3px solid rgba(239, 211, 148, 0.85);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+}
+
+.ceremony-orb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 33% 28%, #2e5f55 0%, #133635 54%, #081924 100%);
+  border: 1.5px solid rgba(243, 213, 148, 0.72);
+  box-shadow:
+    inset 0 -7px 12px rgba(3, 9, 18, 0.65),
+    0 0 18px rgba(239, 211, 148, 0.36);
+  transition: box-shadow 1000ms ease, border-color 950ms ease;
+}
+
+/* Núcleo dorado que se enciende progresivamente desde el interior (Etapa 2) */
+.ceremony-orb-core {
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 42% 36%,
+    #ffffff 0%,
+    #fff7dd 28%,
+    #f6d682 58%,
+    #cb9034 86%,
+    #885514 100%
+  );
+  opacity: 0;
+  transform: scale(0.28);
+  will-change: transform, opacity;
+  transition:
+    transform 1050ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 980ms ease-out;
+}
+
+.ceremony-orb-gloss {
+  position: absolute;
+  top: 13%;
+  left: 17%;
+  width: 34%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.72) 0%, transparent 80%);
+  transform: rotate(-30deg);
+  z-index: 2;
+}
+
+.ceremony-overlay.phase-ignite .ceremony-orb-core,
+.ceremony-overlay.phase-approach .ceremony-orb-core,
+.ceremony-overlay.phase-reveal .ceremony-orb-core {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ceremony-overlay.phase-ignite .ceremony-orb {
+  border-color: #fff6dc;
+  box-shadow:
+    0 0 26px rgba(250, 224, 152, 0.9),
+    0 0 54px rgba(219, 174, 92, 0.56);
+}
+
+.ceremony-overlay.phase-approach .ceremony-orb {
+  border-color: #ffffff;
+  box-shadow:
+    0 0 34px rgba(255, 246, 214, 0.96),
+    0 0 72px rgba(239, 200, 118, 0.68);
+}
+
+.ceremony-overlay--special.phase-approach .ceremony-orb {
+  box-shadow:
+    0 0 42px rgba(255, 250, 228, 1),
+    0 0 96px rgba(244, 206, 122, 0.82);
+}
+
+.ceremony-actor-label {
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(8, 18, 36, 0.72);
+  border: 1px solid rgba(250, 233, 194, 0.5);
+  color: var(--ivory-50);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 650ms ease;
+}
+
+.ceremony-overlay.phase-approach .ceremony-actor-label,
+.ceremony-overlay.phase-reveal .ceremony-actor-label {
+  opacity: 0;
+}
+
+/* Destello cálido sereno que une la disolución de la esfera con la carta de papel marfil */
+.ceremony-light-bloom {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 300px;
+  height: 300px;
+  transform: translate(-50%, -50%) scale(0.45);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 235, 0.92) 0%,
+    rgba(250, 228, 172, 0.55) 36%,
+    rgba(219, 178, 96, 0.14) 66%,
+    transparent 82%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 820ms ease;
+}
+
+.ceremony-overlay.phase-reveal .ceremony-light-bloom {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scale(2.4);
+}
+
+.ceremony-overlay--special.phase-reveal .ceremony-light-bloom {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(2.85);
+}
+
+/* Emergencia más contemplativa cuando la carta nace desde la ceremonia */
+#modal-letter.is-ceremony-entering {
+  animation: modalCeremonyFade 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#modal-letter.is-ceremony-entering .letter-paper {
+  animation: letterFromLight 980ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modalCeremonyFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes letterFromLight {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+    filter: brightness(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* ==========================================================================
+   TOASTS, CARGA Y ESTADO DE CONFIGURACIÓN
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 200;
+  width: calc(100% - 32px);
+  max-width: 440px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(12, 26, 48, 0.96);
+  border: 1px solid rgba(239, 211, 148, 0.55);
+  color: var(--ivory-50);
+  font-size: 0.98rem;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: fadeSlideIn 260ms ease both;
+}
+
+.loading-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 40px 20px;
+}
+
+.spinner-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(239, 211, 148, 0.22);
+  border-top-color: var(--gold-300);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.setup-notice {
+  margin: auto 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setup-notice h2 {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  margin: 0;
+  color: var(--gold-200);
+}
+
+.setup-notice p,
+.setup-notice li {
+  font-size: 0.98rem;
+  color: var(--ivory-100);
+  margin: 0;
+}
+
+.setup-notice ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setup-notice code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  color: var(--gold-200);
+}
+
+.footer-credit {
+  margin-top: auto;
+  padding-top: 22px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-subtle);
+}
+
+/* ==========================================================================
+   RESPONSIVE & PREFERS-REDUCED-MOTION
+   ========================================================================== */
+
+@media (min-width: 520px) {
+  .app-shell {
+    padding: 24px 20px 48px;
+  }
+
+  .letter-paper {
+    padding: 48px 38px 36px;
+  }
+
+  .sphere-orb-wrap {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sphere-caption {
+    max-width: 124px;
+  }
+
+  .sphere-label-text {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

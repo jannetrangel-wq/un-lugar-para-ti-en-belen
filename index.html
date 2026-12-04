@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071022" />
+  <title>Un lugar para ti en Belén — Juntos Recordamos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="night-backdrop" aria-hidden="true"></div>
+  <div class="night-veil" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- 1. CARGANDO -->
+    <section id="screen-loading" class="screen loading-state" aria-live="polite">
+      <div class="spinner-ring" aria-hidden="true"></div>
+      <p id="loading-text" class="greeting-line">Preparando el árbol de Belén...</p>
+    </section>
+
+    <!-- 2. AVISO DE CONFIGURACIÓN PENDIENTE -->
+    <section id="screen-setup" class="screen" hidden>
+      <div class="glass-card setup-notice">
+        <p class="eyebrow">Juntos Recordamos</p>
+        <h2>Configuración de Supabase pendiente</h2>
+        <p id="setup-detail">
+          Para activar la sincronización real entre celulares, configura tu proyecto de Supabase.
+        </p>
+        <ol>
+          <li>Ejecuta <code>supabase/01_schema.sql</code> y <code>supabase/02_seed_esferas_y_cartas.sql</code> en el SQL Editor de Supabase.</li>
+          <li>Activa <strong>Anonymous Sign-Ins</strong> en Supabase (Authentication → Providers → Anonymous).</li>
+          <li>Agrega tu <code>SUPABASE_URL</code> y <code>SUPABASE_PUBLISHABLE_KEY</code> en <code>config.js</code>.</li>
+          <li>Abre <a href="./admin.html" style="color: var(--gold-200);">admin.html</a> para iniciar sesión y crear la experiencia.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. ENLACE DE EXPERIENCIA FALTANTE -->
+    <section id="screen-missing-slug" class="screen welcome-screen" hidden>
+      <header class="welcome-header">
+        <p class="eyebrow">Juntos Recordamos</p>
+        <h1 class="title-display">Un lugar para ti en Belén</h1>
+        <div class="gold-divider" aria-hidden="true"><span class="star-glyph">✦</span></div>
+        <p class="central-quote">
+          «Después de una vida de dar tanto... esta Navidad, permítete recibir».
+        </p>
+      </header>
+
+      <div class="glass-card welcome-card">
+        <p class="welcome-hint">
+          Para unirte a nuestro árbol navideño, abre el enlace compartido que recibiste por WhatsApp.
+        </p>
+        <form id="slug-form" class="input-group" novalidate>
+          <label class="input-label" for="slug-input">O escribe el código del encuentro:</label>
+          <input
+            id="slug-input"
+            class="text-input"
+            type="text"
+            placeholder="Ejemplo: belen-a1b2c3"
+            autocomplete="off"
+          />
+          <p id="slug-error" class="form-error" role="alert"></p>
+          <button type="submit" class="btn btn-gold btn-block">Entrar al encuentro</button>
+        </form>
+      </div>
+
+      <footer class="footer-credit">Juntos Recordamos · 4 de diciembre de 2026</footer>
+    </section>
+
+    <!-- 4. PANTALLA DE BIENVENIDA (Solo solicita su nombre) -->
+    <section id="screen-welcome" class="screen welcome-screen" hidden>
+      <header class="welcome-header">
+        <p class="eyebrow">Juntos Recordamos</p>
+        <h1 id="welcome-title" class="title-display">Un lugar para ti en Belén</h1>
+        <p class="welcome-date">Encuentro navideño · 4 de diciembre de 2026</p>
+        <div class="gold-divider" aria-hidden="true"><span class="star-glyph">✦</span></div>
+        <p class="central-quote">
+          «Después de una vida de dar tanto... esta Navidad, permítete recibir».
+        </p>
+      </header>
+
+      <form id="name-form" class="glass-card welcome-card" novalidate>
+        <div class="input-group">
+          <label class="input-label" for="name-input">¿Cómo te llamas?</label>
+          <input
+            id="name-input"
+            class="text-input"
+            type="text"
+            maxlength="60"
+            placeholder="Escribe aquí tu nombre"
+            autocomplete="given-name"
+            required
+          />
+          <p id="name-error" class="form-error" role="alert"></p>
+        </div>
+        <button id="name-submit-btn" type="submit" class="btn btn-gold btn-block">
+          Entrar al árbol de Belén
+        </button>
+      </form>
+
+      <footer class="footer-credit">Experiencia navideña interactiva · Juntos Recordamos</footer>
+    </section>
+
+    <!-- 5. ÁRBOL COMPARTIDO -->
+    <section id="screen-tree" class="screen" hidden>
+      <header class="tree-header">
+        <p class="eyebrow">Juntos Recordamos</p>
+        <h1 id="tree-title" class="title-display">Un lugar para ti en Belén</h1>
+        <p id="greeting-line" class="greeting-line"></p>
+      </header>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+        <p id="status-banner-title" class="status-banner-title"></p>
+        <p id="status-banner-text" class="status-banner-text"></p>
+      </div>
+
+      <div class="tree-meta-row">
+        <span class="progress-pill">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="progress-text">0 de 12 esferas iluminadas</span>
+        </span>
+        <div class="view-toggle" role="group" aria-label="Cambiar vista de esferas">
+          <button id="btn-view-tree" type="button" class="view-toggle-btn is-active">Árbol</button>
+          <button id="btn-view-list" type="button" class="view-toggle-btn">Lista</button>
+        </div>
+      </div>
+
+      <!-- Escenario cinematográfico del pino y pesebre en la noche de Belén -->
+      <div id="tree-stage-wrapper" class="tree-stage-wrapper">
+        <div id="tree-stage" class="tree-stage">
+          <img
+            src="./assets/images/belen-navidad.png"
+            alt="Árbol navideño iluminado en la noche de Belén con su estrella superior y el nacimiento al pie"
+            class="tree-image"
+          />
+          <div class="tree-starlight-layer" aria-hidden="true"></div>
+          <div class="tree-warmth-layer" aria-hidden="true"></div>
+          <div id="tree-twinkles" class="tree-twinkles" aria-hidden="true"></div>
+          <div class="tree-collective-aura" aria-hidden="true"></div>
+          <div id="ambient-motes" class="ambient-motes" aria-hidden="true"></div>
+          <div id="spheres-layer" class="spheres-layer"></div>
+        </div>
+      </div>
+
+      <!-- Vista alternativa en lista de texto amplio -->
+      <div id="spheres-list-wrapper" hidden>
+        <div id="spheres-list-grid" class="spheres-list-grid"></div>
+      </div>
+
+      <!-- Acceso constante para reabrir la propia carta -->
+      <div id="my-letter-dock" class="my-letter-dock" hidden>
+        <button id="btn-open-my-letter" type="button" class="btn btn-gold btn-block">
+          Abrir mi carta
+        </button>
+      </div>
+
+      <!-- Mensaje colectivo al iluminarse todas las esferas -->
+      <article id="collective-card" class="collective-card" hidden aria-live="polite">
+        <p class="eyebrow">Cierre del encuentro</p>
+        <div class="gold-divider" aria-hidden="true"><span class="star-glyph">✦</span></div>
+        <h2>Todas las luces brillan juntas</h2>
+        <p>
+          Cada esfera encendida en este árbol recuerda una vida generosa que ha sostenido,
+          acompañado y amado a tantos. Hoy, ante el pesebre de Belén, celebramos tu presencia.
+        </p>
+        <p class="collective-quote">
+          «Después de una vida de dar tanto... esta Navidad, permítete recibir».
+        </p>
+      </article>
+
+      <footer class="footer-credit">Un lugar para ti en Belén · Juntos Recordamos</footer>
+    </section>
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN DE ESFERA -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="glass-card confirm-dialog">
+      <div class="confirm-orb-preview" aria-hidden="true"></div>
+      <h2 id="confirm-title" class="confirm-title">Confirmar tu elección</h2>
+      <p class="confirm-text">
+        ¿Deseas elegir la esfera <strong id="confirm-sphere-name" style="color: var(--gold-200);"></strong>?
+        Al confirmar, se iluminará con tu nombre y recibirás tu carta personal.
+      </p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-claim" type="button" class="btn btn-gold btn-block">
+          Sí, elegir esta esfera
+        </button>
+        <button id="btn-cancel-claim" type="button" class="btn btn-outline btn-block">
+          Elegir otra esfera
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CEREMONIA DE REVELACIÓN DE LA CARTA (4 segundos tras confirmación del servidor) -->
+  <div id="ceremony-overlay" class="ceremony-overlay" hidden aria-hidden="true">
+    <div class="ceremony-veil"></div>
+    <div class="ceremony-ambient-glow"></div>
+    <div class="ceremony-special-radiance"></div>
+    <div id="ceremony-particles" class="ceremony-particles"></div>
+    <div id="ceremony-actor" class="ceremony-actor">
+      <span class="ceremony-orb-wrap">
+        <span class="ceremony-cap"></span>
+        <span class="ceremony-orb">
+          <span class="ceremony-orb-core"></span>
+          <span class="ceremony-orb-gloss"></span>
+        </span>
+      </span>
+      <span id="ceremony-actor-label" class="ceremony-actor-label"></span>
+    </div>
+    <div class="ceremony-light-bloom"></div>
+  </div>
+
+  <!-- MODAL DE CARTA PERSONALIZADA EN PAPEL MARFIL -->
+  <div id="modal-letter" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
+    <div class="letter-modal-shell">
+      <article id="letter-paper" class="letter-paper">
+        <p id="letter-sphere-tag" class="letter-sphere-tag"></p>
+
+        <div id="letter-special-emblem" class="letter-special-emblem" hidden>
+          <span>✦</span>
+          <span>Regalo especial de Belén</span>
+          <span>✦</span>
+        </div>
+
+        <p id="letter-salutation" class="letter-salutation"></p>
+        <h2 id="letter-title" class="letter-title"></h2>
+        <div id="letter-body" class="letter-body"></div>
+
+        <div class="letter-purpose-box">
+          <span class="letter-purpose-label">Mi regalo para ti en 2027</span>
+          <div id="letter-purpose-text" class="letter-purpose-text"></div>
+        </div>
+
+        <p id="letter-provisional-note" class="letter-provisional-note" hidden>
+          Texto provisional de prueba.
+        </p>
+
+        <p class="letter-footer-sig">
+          Con todo mi amor, Jesús
+        </p>
+
+        <div class="letter-actions">
+          <button id="btn-save-letter" type="button" class="btn btn-ivory-dark btn-block">
+            Guardar mi carta como imagen
+          </button>
+          <button id="btn-close-letter" type="button" class="btn btn-ivory-outline btn-block">
+            Volver al árbol
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./js/supabase-client.js"></script>
+  <script src="./js/tree-layout.js"></script>
+  <script src="./js/letter-image.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

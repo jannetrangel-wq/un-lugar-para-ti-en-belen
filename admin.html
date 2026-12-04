@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071022" />
+  <title>Panel de Administración — Un lugar para ti en Belén</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/admin.css" />
+</head>
+<body>
+  <div class="night-backdrop" aria-hidden="true"></div>
+  <div class="night-veil" aria-hidden="true"></div>
+
+  <main class="app-shell admin-shell">
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <p class="eyebrow">Panel de Administración</p>
+        <h1>Un lugar para ti en Belén</h1>
+      </div>
+      <div id="admin-user-bar" class="admin-user-bar" hidden>
+        <span id="admin-email-chip" class="admin-email-chip"></span>
+        <button id="btn-logout" type="button" class="btn btn-outline btn-sm">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <!-- CARGANDO -->
+    <section id="admin-loading" class="loading-state" aria-live="polite">
+      <div class="spinner-ring" aria-hidden="true"></div>
+      <p class="greeting-line">Verificando acceso...</p>
+    </section>
+
+    <!-- CONFIGURACIÓN PENDIENTE -->
+    <section id="admin-setup" class="glass-card setup-notice" hidden>
+      <h2>Configuración de Supabase pendiente</h2>
+      <p>
+        Completa <code>config.js</code> con tu <code>SUPABASE_URL</code> y
+        <code>SUPABASE_PUBLISHABLE_KEY</code> para habilitar el panel protegido.
+      </p>
+      <ol>
+        <li>Ejecuta <code>supabase/01_schema.sql</code> y <code>supabase/02_seed_esferas_y_cartas.sql</code>.</li>
+        <li>Crea tu usuario administradora en Supabase (Authentication → Users → Add user).</li>
+        <li>Inserta su UUID en la tabla <code>public.admin_users</code>.</li>
+        <li>Recarga esta página e inicia sesión con tu correo y contraseña.</li>
+      </ol>
+    </section>
+
+    <!-- INICIO DE SESIÓN PROTEGIDO -->
+    <section id="admin-login" class="glass-card" style="max-width: 460px; margin: 20px auto; width: 100%;" hidden>
+      <h2 class="section-heading">Acceso para la coordinadora</h2>
+      <p class="section-sub">
+        Inicia sesión con tu cuenta autorizada de Supabase para crear y dirigir la experiencia.
+      </p>
+      <form id="login-form" class="admin-stack" novalidate>
+        <div class="input-group">
+          <label class="input-label" for="login-email">Correo electrónico</label>
+          <input
+            id="login-email"
+            class="text-input"
+            type="email"
+            autocomplete="email"
+            placeholder="coordinadora@ejemplo.com"
+            required
+          />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="login-password">Contraseña</label>
+          <input
+            id="login-password"
+            class="text-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button id="btn-login-submit" type="submit" class="btn btn-gold btn-block">
+          Iniciar sesión
+        </button>
+      </form>
+    </section>
+
+    <!-- CUENTA SIN PERMISOS DE ADMINISTRACIÓN -->
+    <section id="admin-unauthorized" class="glass-card setup-notice" hidden>
+      <h2>Cuenta sin permisos de administración</h2>
+      <p>
+        Iniciaste sesión correctamente, pero tu usuario todavía no está registrado en la tabla
+        <code>public.admin_users</code>.
+      </p>
+      <p>
+        Ejecuta este comando en el SQL Editor de Supabase para autorizarte:
+      </p>
+      <p>
+        <code>insert into public.admin_users (user_id) values ('<span id="unauth-uid"></span>');</code>
+      </p>
+      <button id="btn-logout-unauth" type="button" class="btn btn-outline">
+        Cerrar sesión y probar con otra cuenta
+      </button>
+    </section>
+
+    <!-- PANEL PRINCIPAL -->
+    <section id="admin-dashboard" class="admin-stack" hidden>
+      <!-- Estado del banco de cartas -->
+      <div class="glass-card">
+        <p id="bank-summary-text" style="margin: 0; font-size: 0.98rem; color: var(--ivory-100);"></p>
+        <div id="bank-provisional-alert" class="bank-alert" style="margin-top: 12px;" hidden>
+          Aviso: El servidor aún tiene cargadas las cartas provisionales de prueba. Recuerda
+          importar las 30 cartas definitivas antes del 4 de diciembre de 2026.
+        </div>
+        <p class="privacy-note">
+          Por diseño y seguridad, las asignaciones de cartas y la ubicación de «Me quedo contigo»
+          permanecen ocultas en el servidor y nunca se muestran en este panel.
+        </p>
+      </div>
+
+      <!-- Experiencia seleccionada / activa -->
+      <div id="current-exp-card" class="glass-card" hidden>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <h2 id="exp-title-heading" class="section-heading" style="margin: 0;"></h2>
+          <span id="exp-status-badge" class="status-badge"></span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">Disponibles</span>
+            <span id="stat-available" class="stat-value">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Seleccionadas</span>
+            <span id="stat-claimed" class="stat-value">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Total de esferas</span>
+            <span id="stat-total" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <!-- Enlace para WhatsApp -->
+        <div class="share-box">
+          <label class="share-box-label" for="share-url-input">
+            Enlace compartido para enviar por WhatsApp:
+          </label>
+          <input id="share-url-input" class="share-url-input" type="text" readonly />
+          <div class="actions-row">
+            <button id="btn-copy-link" type="button" class="btn btn-outline btn-sm">
+              Copiar enlace
+            </button>
+            <a
+              id="btn-share-whatsapp"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp btn-sm"
+            >
+              Compartir por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- Controles principales de estado -->
+        <div class="actions-row">
+          <button id="btn-start-exp" type="button" class="btn btn-gold" hidden>
+            Iniciar experiencia
+          </button>
+          <button id="btn-pause-exp" type="button" class="btn btn-outline" hidden>
+            Pausar selecciones
+          </button>
+          <button id="btn-resume-exp" type="button" class="btn btn-gold" hidden>
+            Reanudar selecciones
+          </button>
+          <button id="btn-reset-exp" type="button" class="btn btn-danger-outline">
+            Reiniciar experiencia
+          </button>
+        </div>
+
+        <div class="divider-line"></div>
+
+        <!-- Agregar esferas -->
+        <form id="add-spheres-form" class="inline-form-row" novalidate>
+          <div class="input-group">
+            <label class="input-label" for="add-spheres-count">Agregar esferas adicionales</label>
+            <input
+              id="add-spheres-count"
+              class="text-input number-input"
+              type="number"
+              min="1"
+              max="18"
+              value="1"
+              required
+            />
+          </div>
+          <button id="btn-add-spheres" type="submit" class="btn btn-outline">
+            Agregar al árbol
+          </button>
+        </form>
+        <p id="add-spheres-hint" class="privacy-note"></p>
+
+        <div class="divider-line"></div>
+
+        <!-- Estado de esferas en vivo -->
+        <h3 class="section-heading" style="font-size: 1.3rem;">Esferas del árbol (en tiempo real)</h3>
+        <div id="admin-sphere-list" class="admin-sphere-list"></div>
+      </div>
+
+      <!-- Crear nueva experiencia independiente -->
+      <div class="glass-card">
+        <h2 class="section-heading">Crear nueva experiencia</h2>
+        <p class="section-sub">
+          Genera una sesión independiente con un nuevo sorteo aleatorio. Incluye obligatoriamente
+          una sola carta especial («Me quedo contigo») y comienza en estado de espera.
+        </p>
+        <form id="create-form" class="admin-stack" novalidate>
+          <div class="inline-form-row">
+            <div class="input-group">
+              <label class="input-label" for="create-title">Nombre del encuentro</label>
+              <input
+                id="create-title"
+                class="text-input"
+                type="text"
+                maxlength="80"
+                value="Un lugar para ti en Belén"
+              />
+            </div>
+            <div class="input-group" style="max-width: 190px;">
+              <label class="input-label" for="create-count">Participantes (1 a 30)</label>
+              <input
+                id="create-count"
+                class="text-input"
+                type="number"
+                min="1"
+                max="30"
+                value="12"
+                required
+              />
+            </div>
+          </div>
+          <p id="create-error" class="form-error" role="alert"></p>
+          <button id="btn-create-exp" type="submit" class="btn btn-gold">
+            Crear nueva experiencia
+          </button>
+        </form>
+      </div>
+
+      <!-- Historial de experiencias -->
+      <div class="glass-card">
+        <h2 class="section-heading">Experiencias creadas</h2>
+        <p class="section-sub">Selecciona una sesión para gestionarla o copiar su enlace.</p>
+        <div id="sessions-list" class="sessions-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CONFIRMAR REINICIO -->
+  <div id="modal-reset-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+    <div class="glass-card confirm-dialog">
+      <h2 id="reset-modal-title" class="confirm-title">¿Reiniciar esta experiencia?</h2>
+      <p class="confirm-text">
+        Se borrarán todas las elecciones y nombres registrados, y el árbol volverá al estado de
+        espera. Las esferas y sus asignaciones originales de cartas se conservarán intactas.
+      </p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-reset" type="button" class="btn btn-danger-outline btn-block">
+          Sí, reiniciar experiencia
+        </button>
+        <button id="btn-cancel-reset" type="button" class="btn btn-outline btn-block">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./js/supabase-client.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

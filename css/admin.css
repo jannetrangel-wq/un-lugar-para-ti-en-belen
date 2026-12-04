@@ -1,0 +1,327 @@
+/* ==========================================================================
+   UN LUGAR PARA TI EN BELÉN — Panel de Administración
+   Estética serena, clara, independiente y protegida
+   ========================================================================== */
+
+.admin-shell {
+  max-width: 780px;
+}
+
+.admin-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 18px;
+  border-bottom: 1px solid rgba(239, 211, 148, 0.2);
+  margin-bottom: 20px;
+}
+
+.admin-brand h1 {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  margin: 2px 0 0;
+  line-height: 1.1;
+  color: var(--ivory-50);
+}
+
+.admin-user-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-email-chip {
+  font-size: 0.88rem;
+  color: var(--gold-200);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(13, 28, 54, 0.78);
+  border: 1px solid rgba(239, 211, 148, 0.26);
+}
+
+.btn-sm {
+  min-height: 42px;
+  padding: 8px 16px;
+  font-size: 0.92rem;
+}
+
+.btn-danger-outline {
+  background: rgba(168, 56, 46, 0.14);
+  border-color: rgba(235, 134, 122, 0.5);
+  color: #ffd9d4;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: rgba(168, 56, 46, 0.28);
+}
+
+.btn-whatsapp {
+  background: linear-gradient(135deg, #278b56 0%, #1d6d43 100%);
+  color: #f7fff9;
+  box-shadow: 0 8px 22px rgba(29, 109, 67, 0.35);
+}
+
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section-heading {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 0 0 10px;
+  color: var(--gold-200);
+}
+
+.section-sub {
+  margin: 0 0 16px;
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+/* Métricas principales de la experiencia */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+@media (max-width: 460px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-tile {
+  padding: 14px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 12, 26, 0.68);
+  border: 1px solid rgba(239, 211, 148, 0.22);
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ivory-50);
+  line-height: 1.15;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status-badge--waiting {
+  background: rgba(239, 211, 148, 0.16);
+  color: var(--gold-200);
+  border: 1px solid rgba(239, 211, 148, 0.42);
+}
+
+.status-badge--active {
+  background: rgba(48, 152, 98, 0.22);
+  color: #baf2d2;
+  border: 1px solid rgba(98, 214, 152, 0.45);
+}
+
+.status-badge--paused {
+  background: rgba(214, 146, 68, 0.22);
+  color: #ffe0b8;
+  border: 1px solid rgba(235, 173, 98, 0.48);
+}
+
+.status-badge--completed {
+  background: rgba(239, 211, 148, 0.28);
+  color: #fff6dc;
+  border: 1px solid rgba(250, 233, 194, 0.72);
+}
+
+/* Caja de enlace compartido */
+.share-box {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(12, 34, 28, 0.56);
+  border: 1px solid rgba(239, 211, 148, 0.32);
+  margin-bottom: 18px;
+}
+
+.share-box-label {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--gold-200);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.share-url-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 211, 148, 0.28);
+  background: rgba(5, 11, 24, 0.78);
+  color: var(--ivory-50);
+  font-size: 0.92rem;
+  margin-bottom: 10px;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions-row .btn {
+  flex: 1 1 180px;
+}
+
+/* Controles de agregar esferas y crear experiencia */
+.inline-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.inline-form-row .input-group {
+  flex: 1 1 180px;
+}
+
+.number-input {
+  max-width: 140px;
+}
+
+.divider-line {
+  height: 1px;
+  background: rgba(239, 211, 148, 0.18);
+  margin: 18px 0;
+}
+
+/* Lista de esferas en el panel admin (sin asignaciones de cartas) */
+.admin-sphere-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-sphere-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(5, 11, 24, 0.62);
+  border: 1px solid rgba(239, 211, 148, 0.18);
+}
+
+.admin-sphere-item.is-claimed {
+  background: rgba(28, 34, 42, 0.78);
+  border-color: rgba(239, 211, 148, 0.42);
+}
+
+.admin-sphere-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #1a3b34;
+  border: 1px solid rgba(239, 211, 148, 0.45);
+}
+
+.admin-sphere-item.is-claimed .admin-sphere-dot {
+  background: var(--gold-300);
+  box-shadow: 0 0 10px rgba(239, 211, 148, 0.8);
+}
+
+.admin-sphere-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-sphere-name {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ivory-50);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-sphere-owner {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-subtle);
+}
+
+.admin-sphere-item.is-claimed .admin-sphere-owner {
+  color: var(--gold-200);
+}
+
+/* Selector de sesiones creadas */
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(5, 11, 24, 0.62);
+  border: 1px solid rgba(239, 211, 148, 0.2);
+  cursor: pointer;
+  color: var(--ivory-50);
+  text-align: left;
+  width: 100%;
+  transition: border-color var(--transition-med), background var(--transition-med);
+}
+
+.session-row:hover {
+  border-color: rgba(239, 211, 148, 0.45);
+}
+
+.session-row.is-selected {
+  background: rgba(22, 42, 68, 0.8);
+  border-color: var(--gold-300);
+}
+
+.bank-alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(219, 181, 104, 0.14);
+  border: 1px solid rgba(239, 211, 148, 0.36);
+  font-size: 0.92rem;
+  color: var(--gold-200);
+}
+
+.privacy-note {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-subtle);
+}

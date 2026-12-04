@@ -1,0 +1,16 @@
+# Publicar únicamente los archivos necesarios del frontend en GitHub Pages
+# Excluir por completo archivos privados de Supabase, banco de cartas, scripts SQL y utilidades locales
+supabase/
+*.sql
+*cartas*.json
+config.example.js
+README.md
+assets/images/pino-belen.jpg
+
+# Secretos y archivos locales del entorno
+.env
+.env.*
+*.local.json
+node_modules/
+.DS_Store
+Thumbs.db
