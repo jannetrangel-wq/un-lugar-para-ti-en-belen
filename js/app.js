@@ -6,6 +6,9 @@
   'use strict';
 
   const state = {
+    embedded: false,
+    initialized: false,
+    onStateChange: null,
     slug: null,
     userId: null,
     experience: null,
@@ -148,12 +151,30 @@
     });
   }
 
+  function notifyEmbeddedHost() {
+    if (typeof state.onStateChange === 'function') {
+      try {
+        state.onStateChange({
+          slug: state.slug,
+          experience: state.experience,
+          participantName: state.participantName,
+          hasMyLetter: Boolean(state.myLetter),
+          mySphereLabel: state.myLetter ? state.myLetter.sphere_label : null
+        });
+      } catch (_) {}
+    }
+  }
+
   async function refreshState({ silent = false } = {}) {
     if (!state.slug) return;
+    const requestedSlug = state.slug;
     const client = window.BelenSupabase.getClient();
     const { data, error } = await client.rpc('get_experience_state', {
-      p_slug: state.slug
+      p_slug: requestedSlug
     });
+
+    // Ignorar respuestas obsoletas si la anfitriona cambió de experiencia mientras cargaba
+    if (requestedSlug !== state.slug) return;
 
     if (error) {
       if (!silent) showToast(window.BelenSupabase.translateError(error));
@@ -161,9 +182,13 @@
     }
 
     if (!data || !data.experience) {
-      els['slug-error'].textContent =
-        'No encontramos una experiencia con ese enlace. Pide a la coordinadora el enlace de WhatsApp.';
-      showScreen('screen-missing-slug');
+      if (els['slug-error']) {
+        els['slug-error'].textContent =
+          'No encontramos una experiencia con ese enlace. Pide a la coordinadora el enlace de WhatsApp.';
+      }
+      if (!state.embedded) {
+        showScreen('screen-missing-slug');
+      }
       return;
     }
 
@@ -182,10 +207,14 @@
       state.participantName = '';
       state.myLetter = null;
       state.hasShownCollectiveHighlight = false;
-      els['name-input'].value = '';
-      showToast('La experiencia fue reiniciada. Por favor escribe tu nombre nuevamente.');
+      if (els['name-input']) els['name-input'].value = '';
+      const panelEl = document.getElementById('panel-my-participation');
+      if (!state.embedded || (panelEl && !panelEl.hidden)) {
+        showToast('La experiencia fue reiniciada. Por favor escribe tu nombre nuevamente.');
+      }
       renderWelcome();
       showScreen('screen-welcome');
+      notifyEmbeddedHost();
       return;
     }
 
@@ -194,6 +223,8 @@
     } else if (state.myLetter && state.myLetter.participant_name) {
       state.participantName = state.myLetter.participant_name;
     }
+
+    notifyEmbeddedHost();
 
     // Durante la ceremonia de revelación, conservar los datos frescos sin interrumpir la secuencia
     if (state.isRevealing) {
@@ -840,6 +871,7 @@
       state.participantName = (data && data.display_name) || rawName;
       renderTreeScreen();
       showScreen('screen-tree');
+      notifyEmbeddedHost();
     } catch (err) {
       els['name-error'].textContent = window.BelenSupabase.translateError(err);
     } finally {
@@ -876,7 +908,9 @@
 
   async function loadExperienceFlow() {
     showScreen('screen-loading');
-    els['loading-text'].textContent = 'Preparando el árbol de Belén...';
+    if (els['loading-text']) {
+      els['loading-text'].textContent = 'Preparando el árbol de Belén...';
+    }
 
     try {
       const user = await window.BelenSupabase.ensureParticipantSession();
@@ -887,42 +921,50 @@
         subscribeRealtime(state.experience.id);
       }
     } catch (err) {
-      const msg = String(err && err.message ? err.message : err);
-      if (msg === 'SUPABASE_NOT_CONFIGURED' || msg === 'ANONYMOUS_AUTH_DISABLED') {
-        els['setup-detail'].textContent = window.BelenSupabase.translateError(err);
-        showScreen('screen-setup');
-      } else {
-        els['setup-detail'].textContent = window.BelenSupabase.translateError(err);
-        showScreen('screen-setup');
+      if (state.embedded) {
+        showToast(window.BelenSupabase.translateError(err));
+        return;
       }
+      if (els['setup-detail']) {
+        els['setup-detail'].textContent = window.BelenSupabase.translateError(err);
+      }
+      showScreen('screen-setup');
     }
   }
 
   function bindEvents() {
-    els['name-form'].addEventListener('submit', handleNameSubmit);
-    els['slug-form'].addEventListener('submit', handleSlugFormSubmit);
+    if (els['name-form']) els['name-form'].addEventListener('submit', handleNameSubmit);
+    if (els['slug-form']) els['slug-form'].addEventListener('submit', handleSlugFormSubmit);
 
-    els['btn-view-tree'].addEventListener('click', () => {
-      state.viewMode = 'tree';
-      renderTreeScreen();
-    });
-    els['btn-view-list'].addEventListener('click', () => {
-      state.viewMode = 'list';
-      renderTreeScreen();
-    });
+    if (els['btn-view-tree']) {
+      els['btn-view-tree'].addEventListener('click', () => {
+        state.viewMode = 'tree';
+        renderTreeScreen();
+      });
+    }
+    if (els['btn-view-list']) {
+      els['btn-view-list'].addEventListener('click', () => {
+        state.viewMode = 'list';
+        renderTreeScreen();
+      });
+    }
 
-    els['btn-confirm-claim'].addEventListener('click', confirmClaimSphere);
-    els['btn-cancel-claim'].addEventListener('click', () => closeConfirmModal());
-    els['modal-confirm'].addEventListener('click', (e) => {
-      if (e.target === els['modal-confirm']) closeConfirmModal();
-    });
+    if (els['btn-confirm-claim']) els['btn-confirm-claim'].addEventListener('click', confirmClaimSphere);
+    if (els['btn-cancel-claim']) els['btn-cancel-claim'].addEventListener('click', () => closeConfirmModal());
+    if (els['modal-confirm']) {
+      els['modal-confirm'].addEventListener('click', (e) => {
+        if (e.target === els['modal-confirm']) closeConfirmModal();
+      });
+    }
 
-    els['btn-open-my-letter'].addEventListener('click', openMyLetter);
-    els['btn-close-letter'].addEventListener('click', closeLetterModal);
-    els['btn-save-letter'].addEventListener('click', handleSaveLetterImage);
-    els['modal-letter'].addEventListener('click', (e) => {
-      if (e.target === els['modal-letter']) closeLetterModal();
-    });
+    if (els['btn-open-my-letter']) els['btn-open-my-letter'].addEventListener('click', openMyLetter);
+    if (els['btn-close-letter']) els['btn-close-letter'].addEventListener('click', closeLetterModal);
+    if (els['btn-save-letter']) els['btn-save-letter'].addEventListener('click', handleSaveLetterImage);
+    if (els['modal-letter']) {
+      els['modal-letter'].addEventListener('click', (e) => {
+        if (e.target === els['modal-letter']) closeLetterModal();
+      });
+    }
 
     // Recuperar sincronización ante desconexiones temporales o bloqueo de celular
     window.addEventListener('online', () => {
@@ -939,9 +981,76 @@
     });
   }
 
+  function resetEmbeddedState() {
+    cancelCeremony();
+    closeConfirmModal({ force: true });
+    closeLetterModal();
+
+    if (state.realtimeChannel) {
+      try {
+        window.BelenSupabase.getClient().removeChannel(state.realtimeChannel);
+      } catch (_) {}
+      state.realtimeChannel = null;
+    }
+
+    state.slug = null;
+    state.experience = null;
+    state.spheres = [];
+    state.participantName = '';
+    state.myLetter = null;
+    state.lastResetVersion = null;
+    state.hasShownCollectiveHighlight = false;
+    if (els['name-input']) els['name-input'].value = '';
+    if (els['name-error']) els['name-error'].textContent = '';
+
+    ['screen-loading', 'screen-welcome', 'screen-tree'].forEach((id) => {
+      if (els[id]) els[id].hidden = true;
+    });
+    notifyEmbeddedHost();
+  }
+
+  function mountEmbedded({ onStateChange = null } = {}) {
+    state.embedded = true;
+    state.onStateChange = onStateChange;
+    if (!state.initialized) {
+      cacheElements();
+      bindEvents();
+      state.initialized = true;
+    }
+  }
+
+  async function loadEmbeddedSlug(slug) {
+    if (!state.initialized) {
+      mountEmbedded();
+    }
+    const cleanSlug = String(slug || '').trim();
+    if (!cleanSlug) {
+      resetEmbeddedState();
+      return;
+    }
+
+    // Si ya estamos en esta misma experiencia, refrescar estado sin reiniciar ni cortar la ceremonia
+    if (cleanSlug === state.slug) {
+      if (state.experience) {
+        await refreshState({ silent: true });
+      }
+      return;
+    }
+
+    // Al cambiar a otra experiencia independiente, limpiar estado local antes de cargar
+    resetEmbeddedState();
+    state.slug = cleanSlug;
+    await loadExperienceFlow();
+  }
+
   async function init() {
+    if (document.body && document.body.dataset.participantMode === 'embedded') {
+      return;
+    }
+
     cacheElements();
     bindEvents();
+    state.initialized = true;
 
     if (!window.BelenSupabase.isConfigured()) {
       els['setup-detail'].textContent =
@@ -961,6 +1070,13 @@
     state.slug = slug;
     await loadExperienceFlow();
   }
+
+  window.BelenParticipantApp = {
+    mountEmbedded,
+    loadSlug: loadEmbeddedSlug,
+    refresh: () => refreshState({ silent: true }),
+    reset: resetEmbeddedState
+  };
 
   document.addEventListener('DOMContentLoaded', init);
 })();

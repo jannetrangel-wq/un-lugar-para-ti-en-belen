@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./css/styles.css" />
   <link rel="stylesheet" href="./css/admin.css" />
 </head>
-<body>
+<body data-participant-mode="embedded">
   <div class="night-backdrop" aria-hidden="true"></div>
   <div class="night-veil" aria-hidden="true"></div>
 
@@ -107,6 +107,33 @@
 
     <!-- PANEL PRINCIPAL -->
     <section id="admin-dashboard" class="admin-stack" hidden>
+      <!-- Navegación clara entre Control del encuentro y Mi participación -->
+      <nav class="admin-mode-tabs" role="tablist" aria-label="Cambiar entre control administrativo y participación">
+        <button
+          id="tab-admin-control"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-admin-control"
+          class="admin-tab-btn is-active"
+        >
+          Control del encuentro
+        </button>
+        <button
+          id="tab-my-participation"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-my-participation"
+          class="admin-tab-btn"
+        >
+          <span id="participation-tab-dot" class="tab-status-dot" hidden aria-hidden="true"></span>
+          <span id="participation-tab-label">Mi participación</span>
+        </button>
+      </nav>
+
+      <!-- VISTA 1: CONTROL DEL ENCUENTRO -->
+      <div id="panel-admin-control" class="admin-stack" role="tabpanel" aria-labelledby="tab-admin-control">
       <!-- Estado del banco de cartas -->
       <div class="glass-card">
         <p id="bank-summary-text" style="margin: 0; font-size: 0.98rem; color: var(--ivory-100);"></p>
@@ -177,6 +204,15 @@
           </button>
           <button id="btn-reset-exp" type="button" class="btn btn-danger-outline">
             Reiniciar experiencia
+          </button>
+        </div>
+
+        <div class="host-participation-cta" style="margin-top: 14px;">
+          <p id="host-participation-cta-text">
+            Participa como anfitriona en este mismo árbol sin abrir otra ventana.
+          </p>
+          <button id="btn-go-participation" type="button" class="btn btn-outline btn-sm">
+            Ir a mi participación
           </button>
         </div>
 
@@ -254,6 +290,144 @@
         <p class="section-sub">Selecciona una sesión para gestionarla o copiar su enlace.</p>
         <div id="sessions-list" class="sessions-list"></div>
       </div>
+      </div>
+
+      <!-- VISTA 2: MI PARTICIPACIÓN (reutiliza la experiencia oficial de participante) -->
+      <div
+        id="panel-my-participation"
+        class="participation-panel"
+        role="tabpanel"
+        aria-labelledby="tab-my-participation"
+        hidden
+      >
+        <div class="participation-bar">
+          <div class="participation-bar-meta">
+            <span class="participation-bar-title">Mi participación como anfitriona</span>
+            <span id="participation-bar-sub" class="participation-bar-sub"></span>
+          </div>
+          <button id="btn-back-to-control" type="button" class="btn btn-outline btn-sm">
+            ← Volver al control
+          </button>
+        </div>
+
+        <div id="participation-empty" class="glass-card" style="text-align: center;" hidden>
+          <h2 class="section-heading">Aún no hay una experiencia seleccionada</h2>
+          <p class="section-sub">
+            Crea o selecciona una experiencia en «Control del encuentro» para participar en el árbol.
+          </p>
+          <button id="btn-empty-go-control" type="button" class="btn btn-gold">
+            Ir a Control del encuentro
+          </button>
+        </div>
+
+        <div id="participation-stage-inner" class="participation-stage-inner">
+          <!-- Cargando experiencia de participante -->
+          <section id="screen-loading" class="screen loading-state" aria-live="polite" hidden>
+            <div class="spinner-ring" aria-hidden="true"></div>
+            <p id="loading-text" class="greeting-line">Preparando el árbol de Belén...</p>
+          </section>
+
+          <!-- Pantalla de bienvenida (solo solicita su nombre) -->
+          <section id="screen-welcome" class="screen welcome-screen" hidden>
+            <header class="welcome-header">
+              <p class="eyebrow">Juntos Recordamos</p>
+              <h2 id="welcome-title" class="title-display">Un lugar para ti en Belén</h2>
+              <p class="welcome-date">Encuentro navideño · 4 de diciembre de 2026</p>
+              <div class="gold-divider" aria-hidden="true"><span class="star-glyph">✦</span></div>
+              <p class="central-quote">
+                «Después de una vida de dar tanto... esta Navidad, permítete recibir».
+              </p>
+            </header>
+
+            <form id="name-form" class="glass-card welcome-card" novalidate>
+              <div class="input-group">
+                <label class="input-label" for="name-input">¿Cómo te llamas?</label>
+                <input
+                  id="name-input"
+                  class="text-input"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Escribe aquí tu nombre"
+                  autocomplete="given-name"
+                  required
+                />
+                <p id="name-error" class="form-error" role="alert"></p>
+              </div>
+              <button id="name-submit-btn" type="submit" class="btn btn-gold btn-block">
+                Entrar al árbol de Belén
+              </button>
+            </form>
+          </section>
+
+          <!-- Árbol compartido (idéntico al de todas las participantes) -->
+          <section id="screen-tree" class="screen" hidden>
+            <header class="tree-header">
+              <p class="eyebrow">Juntos Recordamos</p>
+              <h2 id="tree-title" class="title-display">Un lugar para ti en Belén</h2>
+              <p id="greeting-line" class="greeting-line"></p>
+            </header>
+
+            <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+              <p id="status-banner-title" class="status-banner-title"></p>
+              <p id="status-banner-text" class="status-banner-text"></p>
+            </div>
+
+            <div class="tree-meta-row">
+              <span class="progress-pill">
+                <span class="progress-dot" aria-hidden="true"></span>
+                <span id="progress-text">0 de 12 esferas iluminadas</span>
+              </span>
+              <div class="view-toggle" role="group" aria-label="Cambiar vista de esferas">
+                <button id="btn-view-tree" type="button" class="view-toggle-btn is-active">Árbol</button>
+                <button id="btn-view-list" type="button" class="view-toggle-btn">Lista</button>
+              </div>
+            </div>
+
+            <!-- Escenario cinematográfico del pino y pesebre en la noche de Belén -->
+            <div id="tree-stage-wrapper" class="tree-stage-wrapper">
+              <div id="tree-stage" class="tree-stage">
+                <img
+                  src="./assets/images/belen-navidad.png"
+                  alt="Árbol navideño iluminado en la noche de Belén con su estrella superior y el nacimiento al pie"
+                  class="tree-image"
+                />
+                <div class="tree-starlight-layer" aria-hidden="true"></div>
+                <div class="tree-warmth-layer" aria-hidden="true"></div>
+                <div id="tree-twinkles" class="tree-twinkles" aria-hidden="true"></div>
+                <div class="tree-collective-aura" aria-hidden="true"></div>
+                <div id="ambient-motes" class="ambient-motes" aria-hidden="true"></div>
+                <div id="spheres-layer" class="spheres-layer"></div>
+              </div>
+            </div>
+
+            <!-- Vista alternativa en lista de texto amplio -->
+            <div id="spheres-list-wrapper" hidden>
+              <div id="spheres-list-grid" class="spheres-list-grid"></div>
+            </div>
+
+            <!-- Acceso constante para reabrir la propia carta -->
+            <div id="my-letter-dock" class="my-letter-dock" hidden>
+              <button id="btn-open-my-letter" type="button" class="btn btn-gold btn-block">
+                Abrir mi carta
+              </button>
+            </div>
+
+            <!-- Mensaje colectivo al iluminarse todas las esferas -->
+            <article id="collective-card" class="collective-card" hidden aria-live="polite">
+              <p class="eyebrow">Cierre del encuentro</p>
+              <div class="gold-divider" aria-hidden="true"><span class="star-glyph">✦</span></div>
+              <h2>Todas las luces brillan juntas</h2>
+              <p>
+                Cada esfera encendida en este árbol recuerda una vida generosa que ha sostenido,
+                acompañado y amado a tantos. Hoy, ante el pesebre de Belén, celebramos tu presencia.
+              </p>
+              <p class="collective-quote">
+                «Después de una vida de dar tanto... esta Navidad, permítete recibir».
+              </p>
+            </article>
+          </section>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -276,11 +450,94 @@
     </div>
   </div>
 
+  <!-- MODAL DE CONFIRMACIÓN DE ESFERA (Participación de la anfitriona) -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="glass-card confirm-dialog">
+      <div class="confirm-orb-preview" aria-hidden="true"></div>
+      <h2 id="confirm-title" class="confirm-title">Confirmar tu elección</h2>
+      <p class="confirm-text">
+        ¿Deseas elegir la esfera <strong id="confirm-sphere-name" style="color: var(--gold-200);"></strong>?
+        Al confirmar, se iluminará con tu nombre y recibirás tu carta personal.
+      </p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-claim" type="button" class="btn btn-gold btn-block">
+          Sí, elegir esta esfera
+        </button>
+        <button id="btn-cancel-claim" type="button" class="btn btn-outline btn-block">
+          Elegir otra esfera
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CEREMONIA DE REVELACIÓN DE LA CARTA (4 segundos aprobados) -->
+  <div id="ceremony-overlay" class="ceremony-overlay" hidden aria-hidden="true">
+    <div class="ceremony-veil"></div>
+    <div class="ceremony-ambient-glow"></div>
+    <div class="ceremony-special-radiance"></div>
+    <div id="ceremony-particles" class="ceremony-particles"></div>
+    <div id="ceremony-actor" class="ceremony-actor">
+      <span class="ceremony-orb-wrap">
+        <span class="ceremony-cap"></span>
+        <span class="ceremony-orb">
+          <span class="ceremony-orb-core"></span>
+          <span class="ceremony-orb-gloss"></span>
+        </span>
+      </span>
+      <span id="ceremony-actor-label" class="ceremony-actor-label"></span>
+    </div>
+    <div class="ceremony-light-bloom"></div>
+  </div>
+
+  <!-- MODAL DE CARTA PERSONALIZADA EN PAPEL MARFIL -->
+  <div id="modal-letter" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
+    <div class="letter-modal-shell">
+      <article id="letter-paper" class="letter-paper">
+        <p id="letter-sphere-tag" class="letter-sphere-tag"></p>
+
+        <div id="letter-special-emblem" class="letter-special-emblem" hidden>
+          <span>✦</span>
+          <span>Regalo especial de Belén</span>
+          <span>✦</span>
+        </div>
+
+        <p id="letter-salutation" class="letter-salutation"></p>
+        <h2 id="letter-title" class="letter-title"></h2>
+        <div id="letter-body" class="letter-body"></div>
+
+        <div class="letter-purpose-box">
+          <span class="letter-purpose-label">Mi regalo para ti en 2027</span>
+          <div id="letter-purpose-text" class="letter-purpose-text"></div>
+        </div>
+
+        <p id="letter-provisional-note" class="letter-provisional-note" hidden>
+          Texto provisional de prueba.
+        </p>
+
+        <p class="letter-footer-sig">
+          Con todo mi amor, Jesús
+        </p>
+
+        <div class="letter-actions">
+          <button id="btn-save-letter" type="button" class="btn btn-ivory-dark btn-block">
+            Guardar mi carta como imagen
+          </button>
+          <button id="btn-close-letter" type="button" class="btn btn-ivory-outline btn-block">
+            Volver al árbol
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
   <script src="./js/supabase-client.js"></script>
+  <script src="./js/tree-layout.js"></script>
+  <script src="./js/letter-image.js"></script>
+  <script src="./js/app.js"></script>
   <script src="./js/admin.js"></script>
 </body>
 </html>

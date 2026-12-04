@@ -18,6 +18,9 @@
     letterBank: null,
     experiences: [],
     selectedExperienceId: null,
+    activeTab: 'control', // 'control' | 'participation'
+    hostHasLetter: false,
+    hostSphereLabel: null,
     realtimeChannel: null
   };
 
@@ -31,6 +34,19 @@
       'admin-login',
       'admin-unauthorized',
       'admin-dashboard',
+      'tab-admin-control',
+      'tab-my-participation',
+      'participation-tab-dot',
+      'participation-tab-label',
+      'panel-admin-control',
+      'panel-my-participation',
+      'participation-bar-sub',
+      'participation-empty',
+      'participation-stage-inner',
+      'btn-go-participation',
+      'host-participation-cta-text',
+      'btn-back-to-control',
+      'btn-empty-go-control',
       'admin-user-bar',
       'admin-email-chip',
       'btn-logout',
@@ -142,6 +158,79 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'experiences' }, schedule)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'spheres' }, schedule)
       .subscribe();
+  }
+
+  function setActiveTab(tab) {
+    state.activeTab = tab === 'participation' ? 'participation' : 'control';
+    const isParticipation = state.activeTab === 'participation';
+
+    els['tab-admin-control'].classList.toggle('is-active', !isParticipation);
+    els['tab-admin-control'].setAttribute('aria-selected', String(!isParticipation));
+    els['tab-my-participation'].classList.toggle('is-active', isParticipation);
+    els['tab-my-participation'].setAttribute('aria-selected', String(isParticipation));
+
+    els['panel-admin-control'].hidden = isParticipation;
+    els['panel-my-participation'].hidden = !isParticipation;
+
+    if (isParticipation) {
+      const exp = getSelectedExperience();
+      if (exp && window.BelenParticipantApp) {
+        window.BelenParticipantApp.loadSlug(exp.slug);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateHostParticipationHints() {
+    const exp = getSelectedExperience();
+    const hasExp = Boolean(exp);
+
+    els['participation-empty'].hidden = hasExp;
+    els['participation-stage-inner'].hidden = !hasExp;
+
+    if (!hasExp) {
+      els['participation-bar-sub'].textContent = 'Sin experiencia seleccionada';
+      els['participation-tab-dot'].hidden = true;
+      els['participation-tab-label'].textContent = 'Mi participación';
+      return;
+    }
+
+    const statusLabel = STATUS_LABELS[exp.status] || exp.status;
+    els['participation-bar-sub'].textContent = `${exp.title} (${exp.slug}) · ${statusLabel}`;
+
+    const showDot = state.hostHasLetter || exp.status === 'active';
+    els['participation-tab-dot'].hidden = !showDot;
+    els['participation-tab-label'].textContent = state.hostHasLetter
+      ? 'Mi participación · Mi carta'
+      : 'Mi participación';
+
+    if (state.hostHasLetter) {
+      els['host-participation-cta-text'].textContent = state.hostSphereLabel
+        ? `Ya iluminaste tu esfera («${state.hostSphereLabel}»). Puedes volver a abrir tu carta aquí mismo.`
+        : 'Ya iluminaste tu esfera en este árbol. Puedes volver a abrir tu carta aquí mismo.';
+      els['btn-go-participation'].textContent = 'Ver mi esfera y mi carta';
+    } else if (exp.status === 'active') {
+      els['host-participation-cta-text'].textContent =
+        'El encuentro está activo. Ya puedes entrar a elegir tu esfera y recibir tu carta.';
+      els['btn-go-participation'].textContent = 'Elegir mi esfera';
+    } else {
+      els['host-participation-cta-text'].textContent =
+        'Participa como anfitriona en este mismo árbol sin abrir otra ventana.';
+      els['btn-go-participation'].textContent = 'Ir a mi participación';
+    }
+  }
+
+  function syncEmbeddedParticipant() {
+    if (!window.BelenParticipantApp) return;
+    const exp = getSelectedExperience();
+    if (!exp) {
+      state.hostHasLetter = false;
+      state.hostSphereLabel = null;
+      window.BelenParticipantApp.reset();
+    } else {
+      window.BelenParticipantApp.loadSlug(exp.slug);
+    }
+    updateHostParticipationHints();
   }
 
   function renderDashboard() {
@@ -271,6 +360,8 @@
         sessionsList.appendChild(row);
       });
     }
+
+    syncEmbeddedParticipant();
   }
 
   async function checkAdminSession() {
@@ -296,6 +387,15 @@
       }
 
       state.adminEmail = verify.email || session.user.email || '';
+      if (window.BelenParticipantApp) {
+        window.BelenParticipantApp.mountEmbedded({
+          onStateChange: (info) => {
+            state.hostHasLetter = Boolean(info && info.hasMyLetter);
+            state.hostSphereLabel = info ? info.mySphereLabel : null;
+            updateHostParticipationHints();
+          }
+        });
+      }
       await loadDashboard();
       subscribeAdminRealtime();
       showView('admin-dashboard');
@@ -344,6 +444,12 @@
     } catch (_) {}
     state.experiences = [];
     state.selectedExperienceId = null;
+    state.hostHasLetter = false;
+    state.hostSphereLabel = null;
+    if (window.BelenParticipantApp) {
+      window.BelenParticipantApp.reset();
+    }
+    setActiveTab('control');
     showView('admin-login');
   }
 
@@ -469,6 +575,11 @@
     els['login-form'].addEventListener('submit', handleLoginSubmit);
     els['btn-logout'].addEventListener('click', handleLogout);
     els['btn-logout-unauth'].addEventListener('click', handleLogout);
+    els['tab-admin-control'].addEventListener('click', () => setActiveTab('control'));
+    els['tab-my-participation'].addEventListener('click', () => setActiveTab('participation'));
+    els['btn-go-participation'].addEventListener('click', () => setActiveTab('participation'));
+    els['btn-back-to-control'].addEventListener('click', () => setActiveTab('control'));
+    els['btn-empty-go-control'].addEventListener('click', () => setActiveTab('control'));
     els['create-form'].addEventListener('submit', handleCreateExperience);
     els['btn-copy-link'].addEventListener('click', handleCopyLink);
 

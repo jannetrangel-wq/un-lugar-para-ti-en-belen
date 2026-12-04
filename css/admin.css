@@ -325,3 +325,140 @@
   font-size: 0.88rem;
   color: var(--text-subtle);
 }
+
+/* ==========================================================================
+   NAVEGACIÓN DE UNA SOLA VENTANA: CONTROL DEL ENCUENTRO / MI PARTICIPACIÓN
+   ========================================================================== */
+
+.admin-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(6, 15, 31, 0.86);
+  border: 1px solid rgba(239, 211, 148, 0.34);
+  box-shadow: 0 12px 30px rgba(2, 6, 15, 0.5);
+}
+
+.admin-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-med), color var(--transition-med), border-color var(--transition-med), box-shadow var(--transition-med);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.admin-tab-btn:hover:not(.is-active) {
+  background: rgba(239, 211, 148, 0.1);
+  color: var(--ivory-50);
+}
+
+.admin-tab-btn.is-active {
+  background: linear-gradient(135deg, #e7c985 0%, #c89d4e 58%, #b18335 100%);
+  color: #1a1207;
+  box-shadow: 0 8px 22px rgba(194, 149, 70, 0.32);
+}
+
+.tab-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-300);
+  box-shadow: 0 0 10px rgba(250, 233, 194, 0.9);
+  flex-shrink: 0;
+}
+
+.admin-tab-btn.is-active .tab-status-dot {
+  background: #1a1207;
+  box-shadow: none;
+}
+
+/* Acceso rápido a participación desde la tarjeta de control */
+.host-participation-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(16, 42, 34, 0.52);
+  border: 1px solid rgba(239, 211, 148, 0.32);
+}
+
+.host-participation-cta p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ivory-100);
+  flex: 1 1 220px;
+}
+
+/* Vista integrada «Mi participación» */
+.participation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.participation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 22, 43, 0.8);
+  border: 1px solid rgba(239, 211, 148, 0.28);
+}
+
+.participation-bar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.participation-bar-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--gold-200);
+}
+
+.participation-bar-sub {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.participation-stage-inner {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.participation-stage-inner .welcome-screen {
+  padding-top: 8px;
+}
+
+.participation-stage-inner .welcome-header {
+  padding-top: 12px;
+}
+
+@media (max-width: 440px) {
+  .admin-tab-btn {
+    font-size: 0.95rem;
+    padding: 10px 10px;
+  }
+}
